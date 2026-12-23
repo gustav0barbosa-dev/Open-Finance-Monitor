@@ -31,6 +31,7 @@ Python 3.11+, PostgreSQL 16, dbt, Airflow 3, MinIO/S3, Streamlit, Docker e GitHu
 Requisitos: Docker com Compose e Make. No Windows, use o WSL2.
 
 ```bash
+docker compose run --rm --no-deps -w /app dashboard ofm init
 cp .env.example .env      # troque as senhas
 make up
 make run                  # coleta e processa os dados reais de hoje
@@ -44,8 +45,19 @@ make run                  # coleta e processa os dados reais de hoje
 
 No Airflow, ative a DAG `open_finance_monitor` para coletar todo dia às 6h17.
 
+Para voltar a ter o make, rode winget install GnuWin32.Make. Depois reabra o terminal. O make up e o make run do README passam a funcionar como estão.
+
+O login é MINIO_ROOT_USER e MINIO_ROOT_PASSWORD, do seu .env.
+
 Para ver o painel com histórico sem esperar vários dias, use `make demo` no lugar de `make run`.
 Os dados são fictícios. Antes de passar para os reais, rode `make reset`, que **apaga** o banco e o lake.
+
+### Usar a AWS S3 no lugar do MinIO
+
+No `.env`, defina `LAKE_URI=s3://seu-bucket`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID` e
+`AWS_SECRET_ACCESS_KEY`, e deixe `S3_ENDPOINT_URL=` presente e vazio. Sem essas variáveis, o Compose
+usa o MinIO local. O usuário IAM precisa só de `s3:ListBucket` e `s3:GetBucketLocation` no bucket e de
+`s3:GetObject` e `s3:PutObject` nos objetos. Para copiar o bronze já coletado, veja o diário do ESCOPO.
 
 ### Etapas separadas
 

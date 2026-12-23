@@ -4,11 +4,13 @@ x-app-env: &app-env
   POSTGRES_DB: ${POSTGRES_DB}
   POSTGRES_USER: ${POSTGRES_USER}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-  LAKE_URI: s3://open-finance-lake
-  S3_ENDPOINT_URL: http://minio:9000
-  AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
-  AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
-  AWS_DEFAULT_REGION: us-east-1
+  # Padrão: MinIO local. Para a AWS, defina no .env LAKE_URI, AWS_*, e deixe S3_ENDPOINT_URL vazio.
+  # S3_ENDPOINT_URL usa "-" (sem ":"): vazio no .env vale como vazio, e só ausente usa o MinIO.
+  LAKE_URI: ${LAKE_URI:-s3://open-finance-lake}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL-http://minio:9000}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-${MINIO_ROOT_USER}}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-${MINIO_ROOT_PASSWORD}}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
   ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
 
 services:
