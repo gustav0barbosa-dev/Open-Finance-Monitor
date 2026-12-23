@@ -42,6 +42,11 @@ services:
       <<: *app-env
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      # Estado do Airflow (SQLite e logs) em volume: sobrevive a down/up. A DAG já nasce ativa.
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/state/airflow.db
+      AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/state/logs
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    volumes: [airflow_state:/opt/airflow/state]
 
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
@@ -57,4 +62,5 @@ services:
 
 volumes:
   postgres_data:
+  airflow_state:
   minio_data:
