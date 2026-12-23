@@ -29,3 +29,8 @@ viraria referência e o truncado seguinte passaria.
 
 **9. Demonstração e dados reais não se misturam.** A carga recusa um banco que já tenha dados da
 outra origem.
+
+**10. MinIO vem da Chainguard.** A imagem `minio/minio` deixou de ser publicada no Docker Hub e no
+Quay, e a tag fixada no Compose não pode mais ser baixada. O Compose usa `cgr.dev/chainguard/minio:latest`.
+A tag `latest` não fixa a versão, então uma atualização da imagem pode mudar o comportamento. Se isso
+acontecer, fixe um digest.
