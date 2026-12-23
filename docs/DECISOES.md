@@ -34,3 +34,21 @@ outra origem.
 Quay, e a tag fixada no Compose não pode mais ser baixada. O Compose usa `cgr.dev/chainguard/minio:latest`.
 A tag `latest` não fixa a versão, então uma atualização da imagem pode mudar o comportamento. Se isso
 acontecer, fixe um digest.
+
+**11. Estado do Airflow em volume.** O modo `standalone` guarda o SQLite e os logs dentro do
+container, então `down` apagava o histórico e desativava a DAG. O estado agora fica no volume
+`airflow_state`, e `DAGS_ARE_PAUSED_AT_CREATION=false` faz a DAG nascer ativa.
+
+**12. Lake configurável pelo `.env`.** O Compose lê `LAKE_URI`, `S3_ENDPOINT_URL` e as chaves `AWS_*`.
+Sem elas, usa o MinIO local. `S3_ENDPOINT_URL` usa `${VAR-padrão}`, sem `:`, para que um valor vazio
+(necessário na AWS) não caia no MinIO. O `ensure_bucket` usa `head_bucket`, porque a permissão mínima
+do IAM nega `list_buckets`.
+
+**13. Coleta na nuvem com chave IAM em GitHub Secrets.** O OIDC não está disponível no plano
+gratuito, então o workflow `ingest.yml` usa a chave do usuário `ofm-ingest`, guardada em um
+Environment (`coleta`) restrito à branch `main`. A permissão é mínima (só o bucket do projeto), o que
+limita o estrago de um vazamento. Como a fonte só publica o estado do dia, um dia perdido não se
+recupera, e a coleta na nuvem protege contra o computador desligado às 6h17. Roda só `ofm ingest`, sem
+banco; o Airflow local segue ativo e o `ingest` ignora um dia já coletado, então não há duplicação.
+Migração para OIDC prevista após o upgrade do plano, com limite de gasto definido. A chave deve ser
+trocada de tempos em tempos e nunca impressa nos logs.

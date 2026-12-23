@@ -1,0 +1,41 @@
+name: Coleta diária
+
+# Roda só a etapa "ingest": baixa o diretório e grava o bronze no bucket S3.
+# Não usa banco. Sem ele, a métrica da etapa fica apenas no log.
+# 09:17 UTC = 06:17 em Brasília (mesmo horário do Airflow local). O ingest ignora um dia
+# já coletado, então as duas coletas não duplicam nada.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coleta-diaria
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Environment com as chaves; configure nele "Deployment branches: main"
+    environment: coleta
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Coletar o bronze do dia
+        env:
+          LAKE_URI: s3://${{ vars.LAKE_BUCKET }}
+          S3_ENDPOINT_URL: ""
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          # Sem banco no runner: a métrica vai só para o log e a conexão falha rápido
+          POSTGRES_HOST: 127.0.0.1
+        run: ofm ingest
