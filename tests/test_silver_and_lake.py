@@ -59,3 +59,20 @@ def test_s3_lake(monkeypatch):
     assert lake.list("bronze/") == ["bronze/a.json"]
     keys = [o["Key"] for o in boto3.client("s3").list_objects_v2(Bucket="lake")["Contents"]]
     assert keys == ["dev/bronze/a.json"]
+
+
+def test_ensure_bucket_nao_mascara_acesso_negado():
+    """403 no head_bucket significa bucket de outra conta: deve falhar, e não tentar criar."""
+    from botocore.exceptions import ClientError
+
+    class Client:
+        def head_bucket(self, Bucket):
+            raise ClientError({"Error": {"Code": "403"}}, "HeadBucket")
+
+        def create_bucket(self, Bucket):
+            raise AssertionError("não deveria criar")
+
+    lake = S3Lake.__new__(S3Lake)
+    lake.bucket, lake.client = "alheio", Client()
+    with pytest.raises(ClientError):
+        lake.ensure_bucket()

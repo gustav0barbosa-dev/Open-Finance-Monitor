@@ -49,8 +49,18 @@ class S3Lake:
         self.client = boto3.client("s3", endpoint_url=endpoint_url or None)
 
     def ensure_bucket(self) -> None:
-        names = [b["Name"] for b in self.client.list_buckets().get("Buckets", [])]
-        if self.bucket not in names:
+        """Cria o bucket só se ele não existir (útil no MinIO local).
+
+        Usa head_bucket, que exige apenas s3:ListBucket. A AWS, com permissão mínima, nega
+        list_buckets. Outro erro, como 403, sobe: o bucket existe, mas não é nosso.
+        """
+        from botocore.exceptions import ClientError
+
+        try:
+            self.client.head_bucket(Bucket=self.bucket)
+        except ClientError as err:
+            if err.response["Error"]["Code"] not in ("404", "NoSuchBucket"):
+                raise
             self.client.create_bucket(Bucket=self.bucket)
 
     def _key(self, key: str) -> str:
