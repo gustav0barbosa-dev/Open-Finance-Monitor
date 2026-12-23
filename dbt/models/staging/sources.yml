@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Tabelas planas e validadas, uma partição por dia de coleta
+    tables:
+      - name: snapshots
+      - name: institutions
+      - name: authorisation_servers
+      - name: api_resources
+      - name: api_endpoints
+  - name: quality
+    description: Saída do motor de qualidade
+    tables:
+      - name: rules
+      - name: rule_results
+      - name: issues
+      - name: quarantine
+  - name: monitoring
+    tables:
+      - name: pipeline_runs
+      - name: alerts

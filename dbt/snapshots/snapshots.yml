@@ -1,0 +1,21 @@
+version: 2
+
+snapshots:
+  - name: snap_institutions
+    description: Histórico (SCD tipo 2) do cadastro de cada instituição
+    relation: ref('snap_src_institutions')
+    config:
+      unique_key: organisation_id
+      strategy: check
+      check_cols: [organisation_name, cnpj, status, size]
+      updated_at: collected_at
+      hard_deletes: invalidate
+  - name: snap_api_resources
+    description: Histórico (SCD tipo 2) de versão e certificação de cada API
+    relation: ref('snap_src_api_resources')
+    config:
+      unique_key: api_resource_id
+      strategy: check
+      check_cols: [api_version, status, certification_status, certification_expiration_date]
+      updated_at: collected_at
+      hard_deletes: invalidate

@@ -1,0 +1,33 @@
+name: open_finance_monitor
+version: "1.0.0"
+config-version: 2
+profile: open_finance_monitor
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+vars:
+  # Uma versão principal vira referência quando esta parcela das marcas que oferecem a API já a usa
+  reference_adoption_share: 0.10
+
+models:
+  open_finance_monitor:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: gold
+
+snapshots:
+  open_finance_monitor:
+    +schema: history
+
+data_tests:
+  +severity: error

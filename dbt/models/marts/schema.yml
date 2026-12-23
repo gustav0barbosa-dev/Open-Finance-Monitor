@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: dim_institutions
+    description: Instituições já vistas no diretório e se ainda constam nele
+    columns:
+      - name: organisation_id
+        data_tests: [unique, not_null]
+      - name: is_current
+        description: Verdadeiro se a instituição está na coleta mais recente
+        data_tests: [not_null]
+
+  - name: fct_api_adoption
+    description: Adoção de cada versão de API por dia. Marca = servidor de autorização
+    columns:
+      - name: brands
+        description: Marcas que oferecem a versão
+        data_tests: [not_null]
+      - name: brand_share
+        description: Parcela das marcas da família que oferece a versão. Pode somar mais de 1, porque uma marca pode manter duas versões
+        data_tests: [not_null]
+
+  - name: fct_outdated_apis
+    description: APIs com versão principal atrás da referência observada no ecossistema
+    columns:
+      - name: majors_behind
+        description: Quantas versões principais atrás
+        data_tests: [not_null]
+
+  - name: fct_quality_score
+    description: Nota de qualidade por instituição e dia, geral e por dimensão
+    columns:
+      - name: score
+        description: 0 a 100, média das regras aplicáveis ponderada pelo peso
+        data_tests: [not_null]
+
+  - name: fct_ecosystem_changes
+    description: Entradas, saídas e trocas de versão entre coletas
+    columns:
+      - name: change_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [INSTITUICAO_ENTROU, INSTITUICAO_SAIU, API_ADICIONADA, API_REMOVIDA, VERSAO_ALTERADA]

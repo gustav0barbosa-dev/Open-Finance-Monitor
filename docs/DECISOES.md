@@ -1,0 +1,31 @@
+# Decisões técnicas
+
+**1. A fonte só publica o presente.** Pedir uma data passada sem bronze gera erro. Baixar o arquivo
+de hoje e gravá-lo com a data de ontem criaria um histórico falso.
+
+**2. CNPJ inválido não vai para a quarentena.** Só vai para lá o registro que não dá para usar: sem
+chave, duplicado, com versão ilegível ou URL inválida. Um CNPJ errado reduz a nota, mas a
+instituição fica na base. Se ela saísse, suas APIs pareceriam ter sido desligadas.
+
+**3. Quarentena não é saída.** Uma API ilegível por um dia é tratada como "não observada". A
+comparação usa o último dia em que ela foi lida, então não surge uma falsa remoção.
+
+**4. Mudanças vêm das partições diárias, e não dos snapshots do dbt.** Os snapshots mantêm o
+histórico SCD2, mas dependem do momento em que rodam: um dia sem execução se perde. As partições
+diárias podem ser reprocessadas e dão sempre o mesmo resultado. Nos snapshots, um registro em
+quarentena aparece como encerrado e depois reaberto.
+
+**5. CNPJ alfanumérico.** A validação aceita letras, conforme o formato adotado pela Receita
+Federal em 2026.
+
+**6. "Versão antiga" é uma referência observada.** O diretório não informa a versão vigente. O
+projeto usa a maior versão principal já adotada por 10% das marcas da API. O corte evita que uma
+única marca adiantada torne todas as outras atrasadas. Ele fica em `reference_adoption_share`.
+
+**7. Volume é comparado com o último dia válido.** Se fosse com o dia anterior, um arquivo truncado
+viraria referência e o truncado seguinte passaria.
+
+**8. PostgreSQL e pandas.** Bastam para cerca de 4 MB por dia. Spark acrescentaria operação sem ganho.
+
+**9. Demonstração e dados reais não se misturam.** A carga recusa um banco que já tenha dados da
+outra origem.

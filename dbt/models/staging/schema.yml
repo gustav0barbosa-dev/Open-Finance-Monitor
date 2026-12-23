@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_latest_snapshot
+    description: Data da coleta mais recente
+    columns:
+      - name: snapshot_date
+        data_tests: [unique, not_null]
+  - name: stg_api_resources
+    description: APIs válidas por dia, com o nome da marca e a versão em formato ordenável
+    columns:
+      - name: api_resource_id
+        data_tests: [not_null]
