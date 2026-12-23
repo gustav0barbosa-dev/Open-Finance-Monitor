@@ -19,6 +19,8 @@ ERROR, WARNING = "ERROR", "WARNING"
 VERSION = re.compile(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?")
 URL_MAJOR = re.compile(r"/open-banking/[^/]+/v(\d+)(?:/|$)")
 MAX_CERTIFICATION_YEARS = 5
+# Certificação que não vale mais: datas e evidência não se aplicam
+INACTIVE_CERTIFICATION = (None, "Deprecated", "Rejected")
 UNKNOWN_ORG = "(sem instituição)"
 
 
@@ -87,6 +89,21 @@ def _unique(table: str):
     return check
 
 
+def _brazilian_cnpj(row, ctx):
+    # Instituição estrangeira não tem CNPJ (caso real: Country = UK com registro britânico).
+    # Sem país informado, a regra continua valendo.
+    if row["country"] not in (None, "BR"):
+        return None
+    return valid_cnpj(row["cnpj"])
+
+
+def _server_discovery(row, ctx):
+    # Servidor sem nenhuma API não tem o que descobrir: a regra não se aplica
+    if row["api_resources"] == 0:
+        return None
+    return row["friendly_name"] is not None and row["openid_discovery_uri"] is not None
+
+
 def _server_urls(row, ctx):
     urls = [u for u in (row["issuer"], row["openid_discovery_uri"]) if u]
     return all(map(valid_https_url, urls)) if urls else None
@@ -104,13 +121,13 @@ def _certification_dates(row, ctx):
 
 def _certification_current(row, ctx):
     end = parse_br_date(row["certification_expiration_date"])
-    if end is None or row["certification_status"] == "Deprecated":
+    if end is None or row["certification_status"] in INACTIVE_CERTIFICATION:
         return None
     return end.date() >= ctx.day
 
 
 def _certification_evidence(row, ctx):
-    if row["certification_status"] in (None, "Deprecated"):
+    if row["certification_status"] in INACTIVE_CERTIFICATION:
         return None
     return valid_https_url(row["certification_uri"])
 
@@ -129,8 +146,9 @@ RULES = [
          _present("organisation_id", "organisation_name"), "organisation_name"),
     Rule("INS-02", "institutions", "unicidade", ERROR, 3, "Identificador não se repete",
          _unique("institutions"), "organisation_id"),
-    Rule("INS-03", "institutions", "validade", WARNING, 3, "CNPJ tem dígito verificador correto",
-         lambda row, ctx: valid_cnpj(row["cnpj"]), "cnpj"),
+    Rule("INS-03", "institutions", "validade", WARNING, 3,
+         "CNPJ tem dígito verificador correto (só instituição brasileira)",
+         _brazilian_cnpj, "cnpj"),
     Rule("INS-04", "institutions", "completude", WARNING, 1, "Tem razão social e status",
          _present("legal_entity_name", "status"), "legal_entity_name"),
     Rule("SRV-01", "authorisation_servers", "completude", ERROR, 3,
@@ -139,8 +157,8 @@ RULES = [
     Rule("SRV-02", "authorisation_servers", "unicidade", ERROR, 3, "Identificador não se repete",
          _unique("authorisation_servers"), "authorisation_server_id"),
     Rule("SRV-03", "authorisation_servers", "completude", WARNING, 2,
-         "Tem nome para o cliente e documento de descoberta OpenID",
-         _present("friendly_name", "openid_discovery_uri"), "openid_discovery_uri"),
+         "Tem nome para o cliente e documento de descoberta OpenID (se publica APIs)",
+         _server_discovery, "openid_discovery_uri"),
     Rule("SRV-04", "authorisation_servers", "validade", WARNING, 2,
          "Issuer e documento de descoberta são URLs https",
          _server_urls, "openid_discovery_uri"),

@@ -16,8 +16,8 @@ instituição pode ter várias marcas. **Família** é o tipo da API, como `acco
 | Tabela | Uma linha por | Colunas principais |
 |---|---|---|
 | `snapshots` | coleta | `collected_at`, `source` (`directory` ou `demo`), `sha256`, `organisations` |
-| `institutions` | instituição | `organisation_id`, `organisation_name`, `cnpj` (só letras e números), `status`, `size` |
-| `authorisation_servers` | marca | `authorisation_server_id`, `friendly_name`, `issuer`, `supports_dcr` |
+| `institutions` | instituição | `organisation_id`, `organisation_name`, `cnpj` (só letras e números), `status`, `size`, `country` (desde o item 2.2; nulo antes) |
+| `authorisation_servers` | marca | `authorisation_server_id`, `friendly_name`, `issuer`, `supports_dcr`, `api_resources` (quantas APIs publica; desde o item 2.2, nulo antes) |
 | `api_resources` | API publicada | `api_family_type`, `api_version`, `version_major`, `certification_status`, `certification_expiration_date` |
 | `api_endpoints` | endpoint | `api_discovery_id`, `api_resource_id`, `api_endpoint` |
 
@@ -36,19 +36,19 @@ instituição pode ter várias marcas. **Família** é o tipo da API, como `acco
 |---|---|---|---|---|---|
 | INS-01 | `institutions` | completude | Tem identificador e nome | Quarentena | 3 |
 | INS-02 | `institutions` | unicidade | Identificador não se repete | Quarentena | 3 |
-| INS-03 | `institutions` | validade | CNPJ tem dígito verificador correto | Reduz nota | 3 |
+| INS-03 | `institutions` | validade | CNPJ tem dígito verificador correto (não se aplica se `country` não for `BR`; sem país, vale) | Reduz nota | 3 |
 | INS-04 | `institutions` | completude | Tem razão social e status | Reduz nota | 1 |
 | SRV-01 | `authorisation_servers` | completude | Tem identificador e instituição | Quarentena | 3 |
 | SRV-02 | `authorisation_servers` | unicidade | Identificador não se repete | Quarentena | 3 |
-| SRV-03 | `authorisation_servers` | completude | Tem nome para o cliente e documento de descoberta OpenID | Reduz nota | 2 |
+| SRV-03 | `authorisation_servers` | completude | Tem nome para o cliente e documento de descoberta OpenID (não se aplica a servidor sem APIs) | Reduz nota | 2 |
 | SRV-04 | `authorisation_servers` | validade | Issuer e documento de descoberta são URLs https | Reduz nota | 2 |
 | API-01 | `api_resources` | completude | Tem identificador, família e versão | Quarentena | 3 |
 | API-02 | `api_resources` | unicidade | Identificador não se repete | Quarentena | 3 |
 | API-03 | `api_resources` | validade | Versão segue o formato 1.2.3 | Quarentena | 3 |
 | API-04 | `api_resources` | validade | Datas de certificação válidas, em ordem e de até 5 anos | Reduz nota | 2 |
-| API-05 | `api_resources` | atualidade | Certificação não está vencida | Reduz nota | 3 |
+| API-05 | `api_resources` | atualidade | Certificação não está vencida (não se aplica a `Deprecated` nem `Rejected`) | Reduz nota | 3 |
 | API-06 | `api_resources` | completude | Publica ao menos um endpoint | Reduz nota | 2 |
-| API-07 | `api_resources` | completude | Tem link para a evidência de certificação | Reduz nota | 1 |
+| API-07 | `api_resources` | completude | Tem link para a evidência de certificação (não se aplica a `Deprecated` nem `Rejected`) | Reduz nota | 1 |
 | END-01 | `api_endpoints` | completude | Tem identificador e URL | Quarentena | 1 |
 | END-02 | `api_endpoints` | unicidade | Identificador não se repete | Quarentena | 1 |
 | END-03 | `api_endpoints` | validade | URL é https e tem domínio | Quarentena | 1 |

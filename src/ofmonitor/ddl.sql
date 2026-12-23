@@ -24,8 +24,11 @@ CREATE TABLE IF NOT EXISTS silver.institutions (
     city                   text,
     created_at             timestamptz,
     authorisation_servers  integer NOT NULL,
+    country                text,
     PRIMARY KEY (snapshot_date, organisation_id)
 );
+-- Colunas novas (item 2.2): nulas nas partições gravadas antes delas
+ALTER TABLE silver.institutions ADD COLUMN IF NOT EXISTS country text;
 
 CREATE TABLE IF NOT EXISTS silver.authorisation_servers (
     snapshot_date            date NOT NULL REFERENCES silver.snapshots,
@@ -39,8 +42,10 @@ CREATE TABLE IF NOT EXISTS silver.authorisation_servers (
     supports_dcr             boolean,
     supports_redirect        boolean,
     created_at               timestamptz,
+    api_resources            integer,
     PRIMARY KEY (snapshot_date, authorisation_server_id)
 );
+ALTER TABLE silver.authorisation_servers ADD COLUMN IF NOT EXISTS api_resources integer;
 
 CREATE TABLE IF NOT EXISTS silver.api_resources (
     snapshot_date                  date NOT NULL REFERENCES silver.snapshots,

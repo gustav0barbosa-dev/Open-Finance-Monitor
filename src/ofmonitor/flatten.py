@@ -10,11 +10,12 @@ from datetime import datetime
 TABLES = {
     "institutions": [
         "organisation_id", "organisation_name", "legal_entity_name", "cnpj", "status",
-        "size", "city", "created_at", "authorisation_servers",
+        "size", "city", "created_at", "authorisation_servers", "country",
     ],
     "authorisation_servers": [
         "authorisation_server_id", "organisation_id", "friendly_name", "status", "issuer",
         "openid_discovery_uri", "supports_ciba", "supports_dcr", "supports_redirect", "created_at",
+        "api_resources",
     ],
     "api_resources": [
         "api_resource_id", "authorisation_server_id", "organisation_id", "api_family_type",
@@ -72,6 +73,7 @@ def flatten(payload: list[dict]) -> dict[str, list[dict]]:
                 "city": text(org.get("City")),
                 "created_at": text(org.get("CreatedOn")),
                 "authorisation_servers": len(servers),
+                "country": text(org.get("Country")),
             }
         )
         for server in servers:
@@ -88,6 +90,7 @@ def flatten(payload: list[dict]) -> dict[str, list[dict]]:
                     "supports_dcr": server.get("SupportsDCR"),
                     "supports_redirect": server.get("SupportsRedirect"),
                     "created_at": text(server.get("CreatedAt")),
+                    "api_resources": len(server.get("ApiResources") or []),
                 }
             )
             for api in server.get("ApiResources") or []:
