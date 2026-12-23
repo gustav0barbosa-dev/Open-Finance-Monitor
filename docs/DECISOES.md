@@ -34,3 +34,12 @@ outra origem.
 Quay, e a tag fixada no Compose não pode mais ser baixada. O Compose usa `cgr.dev/chainguard/minio:latest`.
 A tag `latest` não fixa a versão, então uma atualização da imagem pode mudar o comportamento. Se isso
 acontecer, fixe um digest.
+
+**11. Estado do Airflow em volume.** O modo `standalone` guarda o SQLite e os logs dentro do
+container, então `down` apagava o histórico e desativava a DAG. O estado agora fica no volume
+`airflow_state`, e `DAGS_ARE_PAUSED_AT_CREATION=false` faz a DAG nascer ativa.
+
+**12. Lake configurável pelo `.env`.** O Compose lê `LAKE_URI`, `S3_ENDPOINT_URL` e as chaves `AWS_*`.
+Sem elas, usa o MinIO local. `S3_ENDPOINT_URL` usa `${VAR-padrão}`, sem `:`, para que um valor vazio
+(necessário na AWS) não caia no MinIO. O `ensure_bucket` usa `head_bucket`, porque a permissão mínima
+do IAM nega `list_buckets`.
