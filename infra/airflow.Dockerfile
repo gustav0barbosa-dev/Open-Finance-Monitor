@@ -1,7 +1,7 @@
 FROM apache/airflow:3.1.3-python3.12
 
 USER root
-RUN mkdir -p /opt/ofm /opt/project && chown airflow:0 /opt/ofm /opt/project
+RUN mkdir -p /opt/ofm /opt/project /opt/airflow/state && chown airflow:0 /opt/ofm /opt/project /opt/airflow/state
 USER airflow
 
 # O projeto fica em um venv próprio: dbt e Airflow exigem versões conflitantes de bibliotecas

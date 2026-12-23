@@ -10,3 +10,4 @@ dbt/target/
 dbt/logs/
 logs/
 dbt/.user.yml
+ESCOPO.md

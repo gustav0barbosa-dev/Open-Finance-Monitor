@@ -2,9 +2,28 @@
 
 ## Que dados o projeto usa
 
-O diretório descreve pessoas jurídicas: nome, CNPJ, endereço da sede, APIs e certificações. Nos dois
-trechos do arquivo inspecionados em 22/12/2026 (cerca de 5% do total) não havia nome, e-mail ou
-telefone de pessoas. **A conferência do arquivo completo ainda precisa ser feita na primeira coleta.**
+O diretório descreve pessoas jurídicas: nome, CNPJ, endereço da sede, APIs e certificações.
+
+## Conferência do arquivo completo (23/12/2026)
+
+Arquivo da primeira coleta real: 104 instituições, 4.483.976 bytes. Um script percorreu **todos os
+campos e todas as instituições**, inclusive os que a prata descarta (104 caminhos de campo distintos).
+
+| Verificação | Resultado |
+|---|---|
+| E-mail em qualquer valor de texto | Nenhum |
+| Telefone no formato brasileiro (com DDD ou +55) | Nenhum |
+| CPF formatado (000.000.000-00) | Nenhum |
+| 11 dígitos seguidos (possível CPF sem máscara) | 65 ocorrências, todas dentro de UUID (`ApiResourceId`, `ApiDiscoveryId`, `OrganisationId`, `AuthorisationServerId`, `CertificationId`): falso positivo |
+| Nomes de campos de contato ou de pessoa (e-mail, telefone, contato, CPF, nascimento) | Nenhum. Os campos com "name" são nomes de empresas e de domínios |
+| Nomes de instituição que não parecem empresa | 15 de 312 valores, todos conhecidos como empresa, confederação ou marca (por exemplo PicPay, Sicredi, Sicoob) |
+
+**Conclusão:** não há dado pessoal no arquivo desta coleta. Os campos de endereço (`AddressLine1`,
+`AddressLine2`, `Postcode`) são da sede de pessoas jurídicas e a prata os descarta. O CNPJ de uma
+instituição não é dado pessoal.
+
+**Limite da conferência:** ela vale para esta coleta. A detecção de nome de pessoa é por heurística,
+e não por lista. Se a fonte passar a publicar campos novos, repita o script e siga a seção abaixo.
 
 A LGPD protege dados de pessoas físicas, então dados só de empresas ficam em geral fora dela. Se
 aparecer um contato pessoal, a lei passa a valer, mesmo que o dado seja público.
