@@ -59,6 +59,16 @@ No `.env`, defina `LAKE_URI=s3://seu-bucket`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_
 usa o MinIO local. O usuário IAM precisa só de `s3:ListBucket` e `s3:GetBucketLocation` no bucket e de
 `s3:GetObject` e `s3:PutObject` nos objetos. Para copiar o bronze já coletado, veja o diário do ESCOPO.
 
+### Coleta diária na nuvem (GitHub Actions)
+
+O workflow `.github/workflows/ingest.yml` roda `ofm ingest` todo dia às 6h17 (Brasília), sem depender do
+seu computador. Configure uma vez no GitHub, em Settings:
+
+1. **Environments** > novo ambiente `coleta`, com *Deployment branches* restrito a `main`.
+2. No ambiente, crie os **secrets** `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY` (usuário IAM de
+   permissão mínima) e as **variables** `LAKE_BUCKET` (só o nome do bucket) e `AWS_REGION`.
+3. Em Actions > *Coleta diária* > *Run workflow*, faça um disparo de teste.
+
 ### Etapas separadas
 
 ```bash

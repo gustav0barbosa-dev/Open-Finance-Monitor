@@ -43,3 +43,12 @@ container, então `down` apagava o histórico e desativava a DAG. O estado agora
 Sem elas, usa o MinIO local. `S3_ENDPOINT_URL` usa `${VAR-padrão}`, sem `:`, para que um valor vazio
 (necessário na AWS) não caia no MinIO. O `ensure_bucket` usa `head_bucket`, porque a permissão mínima
 do IAM nega `list_buckets`.
+
+**13. Coleta na nuvem com chave IAM em GitHub Secrets.** O OIDC não está disponível no plano
+gratuito, então o workflow `ingest.yml` usa a chave do usuário `ofm-ingest`, guardada em um
+Environment (`coleta`) restrito à branch `main`. A permissão é mínima (só o bucket do projeto), o que
+limita o estrago de um vazamento. Como a fonte só publica o estado do dia, um dia perdido não se
+recupera, e a coleta na nuvem protege contra o computador desligado às 6h17. Roda só `ofm ingest`, sem
+banco; o Airflow local segue ativo e o `ingest` ignora um dia já coletado, então não há duplicação.
+Migração para OIDC prevista após o upgrade do plano, com limite de gasto definido. A chave deve ser
+trocada de tempos em tempos e nunca impressa nos logs.
