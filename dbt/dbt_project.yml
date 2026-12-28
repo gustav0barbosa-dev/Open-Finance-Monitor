@@ -14,6 +14,7 @@ flags:
 
 vars:
   # Uma versão principal vira referência quando esta parcela das marcas que oferecem a API já a usa
+  # Revisto com dados reais no item 2.4: ver a decisão 6 em docs/DECISOES.md
   reference_adoption_share: 0.10
 
 models:

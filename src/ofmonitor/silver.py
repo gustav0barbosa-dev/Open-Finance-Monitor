@@ -9,7 +9,7 @@ from .config import Settings
 from .flatten import TABLES, flatten, parse_br_date
 from .ingest import previous_manifest, read_bronze, read_manifest
 from .lake import Lake, silver_key, write_parquet
-from .quality import evaluate
+from .quality import RULES_VERSION, evaluate
 
 log = logging.getLogger(__name__)
 
@@ -18,7 +18,7 @@ QUALITY_COLUMNS = {
                    "payload"],
     "issues": ["rule_id", "source_table", "record_key", "organisation_id", "severity",
                "observed_value"],
-    "rule_results": ["organisation_id", "rule_id", "evaluated", "failed"],
+    "rule_results": ["organisation_id", "rule_id", "evaluated", "failed", "rules_version"],
 }  # fmt: skip
 
 
@@ -64,6 +64,8 @@ def build_silver(lake: Lake, settings: Settings, day: date, allow_drop: bool = F
     for name, columns in QUALITY_COLUMNS.items():
         frames[name] = pd.DataFrame(getattr(report, {"rule_results": "results"}.get(name, name)),
                                     columns=columns)  # fmt: skip
+    # A versão viaja com a partição: quem carrega a prata não pode supor qual código a gerou
+    frames["rule_results"]["rules_version"] = RULES_VERSION
     for name, df in frames.items():
         df.insert(0, "snapshot_date", day)
         write_parquet(lake, silver_key(name, day), df)
@@ -73,5 +75,13 @@ def build_silver(lake: Lake, settings: Settings, day: date, allow_drop: bool = F
         "rows_out": sum(len(rows) for rows in report.valid.values()),
         "rows_quarantined": len(report.quarantine),
     }
-    log.info("prata gravada", extra={"snapshot_date": day, "issues": len(report.issues), **summary})
+    log.info(
+        "prata gravada",
+        extra={
+            "snapshot_date": day,
+            "issues": len(report.issues),
+            "rules_version": RULES_VERSION,
+            **summary,
+        },
+    )
     return summary

@@ -101,6 +101,52 @@ def test_deprecated_api_is_not_charged_for_expiration():
     )
 
 
+# Casos reais da coleta de 23/12/2026 (item 2.1)
+
+
+def test_foreign_institution_is_not_charged_for_cnpj():
+    # Country = UK e registro britânico com zeros à esquerda, que não é CNPJ
+    foreign = {**org(), "Country": "UK", "RegistrationNumber": "00000010742851"}
+    assert failures(foreign) == set()
+
+
+@pytest.mark.parametrize("country", ["BR", None])
+def test_brazilian_or_unknown_country_still_checks_cnpj(country):
+    assert failures({**org(), "Country": country, "RegistrationNumber": "00000010742851"}) == {
+        "INS-03"
+    }
+
+
+def test_server_without_apis_needs_no_discovery_document():
+    # Servidor ativo, sem nenhuma API cadastrada, sem Issuer nem documento de descoberta
+    data = org()
+    data["AuthorisationServers"][0].update(
+        Issuer=None, OpenIDDiscoveryDocument=None, ApiResources=[]
+    )
+    assert failures(data) == set()
+
+
+def test_server_with_apis_still_needs_discovery_document():
+    data = org()
+    data["AuthorisationServers"][0]["OpenIDDiscoveryDocument"] = None
+    assert failures(data) == {"SRV-03"}
+
+
+def test_rejected_certification_is_not_charged_for_expiration_or_evidence():
+    rejected = org(
+        CertificationStatus="Rejected",
+        CertificationExpirationDate="01/12/2026",
+        ApiCertificationUri=None,
+    )
+    assert failures(rejected) == set()
+
+
+def test_expired_self_certification_is_still_charged():
+    # Defeito real: autocertificação de 1 ano não renovada (03/11/2025 a 03/11/2026)
+    expired = org(CertificationStartDate="03/11/2025", CertificationExpirationDate="03/11/2026")
+    assert failures(expired) == {"API-05"}
+
+
 def test_warning_stays_and_error_goes_to_quarantine():
     report = evaluate(flatten([{**org(), "RegistrationNumber": "123"}]), DAY)
     assert len(report.valid["institutions"]) == 1
