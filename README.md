@@ -33,7 +33,7 @@ refeitos com 30 dias de coleta. Cada número sai de uma consulta em [analysis/](
   20/01/2027. Se não forem renovadas, a taxa de certificações vencidas passa de 3,6% para cerca de 8%.
 - **Calibração.** Na primeira coleta, as regras apontaram 129 problemas. Seis eram regras erradas (um
   registro estrangeiro tratado como CNPJ e servidores sem APIs cobrados por descoberta), e foram
-  corrigidas com um teste para cada caso real ([DECISOES.md](docs/DECISOES.md)).
+  corrigidas com um teste para cada caso real (regras INS-03 e SRV-03 no [DICIONARIO.md](docs/DICIONARIO.md)).
 
 ## Arquitetura
 
@@ -83,7 +83,8 @@ Os dados são fictícios. Antes de passar para os reais, rode `make reset`, que 
 No `.env`, defina `LAKE_URI=s3://seu-bucket`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID` e
 `AWS_SECRET_ACCESS_KEY`, e deixe `S3_ENDPOINT_URL=` presente e vazio. Sem essas variáveis, o Compose
 usa o MinIO local. O usuário IAM precisa só de `s3:ListBucket` e `s3:GetBucketLocation` no bucket e de
-`s3:GetObject` e `s3:PutObject` nos objetos. Para copiar o bronze já coletado, veja o diário do ESCOPO.
+`s3:GetObject` e `s3:PutObject` nos objetos. Para levar o bronze já coletado, copie a pasta `bronze/` do MinIO para o bucket sem
+sobrescrever o que já existe: o `ofm run` reconhece o dia e não coleta de novo.
 
 ### Coleta diária na nuvem (GitHub Actions)
 
