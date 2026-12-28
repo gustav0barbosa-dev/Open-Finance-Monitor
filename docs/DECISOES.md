@@ -22,6 +22,18 @@ Federal em 2026.
 projeto usa a maior versão principal já adotada por 10% das marcas da API. O corte evita que uma
 única marca adiantada torne todas as outras atrasadas. Ele fica em `reference_adoption_share`.
 
+*Revisão com dados reais (item 2.4, coletas de 23/12 e 28/12/2026): o corte fica em 10%.* Em 55 das
+57 famílias de API só existe uma versão principal ativa, e a referência é ela, qualquer que seja o
+corte. Nas outras duas (`payments-consents` e `payments-pix`, 115 marcas cada), a v5 está em 99% das
+marcas e a v4 em 2%. Uma das duas marcas com v4 também publica v5 e não conta como atrasada. Assim,
+qualquer corte entre 0% e 50% dá o mesmo resultado nos dois dias: uma marca atrasada nessas duas
+famílias. Hoje o corte não decide nada. Ele só pesa quando uma versão principal nova começa a ser
+adotada, e o número de marcas que ele exige depende do tamanho da família. Nas maiores (171 marcas),
+10% exige 18 marcas na versão nova antes de apontar as outras; nas menores (9 marcas), basta uma, e
+nessas a proteção contra a marca adiantada some. Ficam em aberto: rever o corte na primeira transição
+de versão observada (3.1) e, se as famílias pequenas derem falso alarme, exigir também um número
+mínimo de marcas (por exemplo, 2) além da proporção.
+
 **7. Volume é comparado com o último dia válido.** Se fosse com o dia anterior, um arquivo truncado
 viraria referência e o truncado seguinte passaria.
 
