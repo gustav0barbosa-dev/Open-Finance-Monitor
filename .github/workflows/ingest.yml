@@ -31,7 +31,7 @@ jobs:
       - run: pip install -e .
       - name: Coletar o bronze do dia
         env:
-          LAKE_URI: s3://ofm-lake-monitor-finance
+          LAKE_URI: s3://ofm-lake-monitor-finance-2
           S3_ENDPOINT_URL: ""
           AWS_DEFAULT_REGION: us-east-2
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
