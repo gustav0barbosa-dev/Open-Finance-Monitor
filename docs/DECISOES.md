@@ -64,3 +64,11 @@ recupera, e a coleta na nuvem protege contra o computador desligado às 6h17. Ro
 banco; o Airflow local segue ativo e o `ingest` ignora um dia já coletado, então não há duplicação.
 Migração para OIDC prevista após o upgrade do plano, com limite de gasto definido. A chave deve ser
 trocada de tempos em tempos e nunca impressa nos logs.
+
+**14. Versão das regras gravada com a prata.** Mudar uma regra muda o resultado dos dias já
+processados, e sem registro não dá para saber se dois dias são comparáveis. `RULES_VERSION`, em
+`quality.py`, sobe a cada mudança que possa alterar um resultado. A prata grava a versão em
+`quality.rule_results`, e a carga a copia para `silver.snapshots`. A versão vem da partição, e não do
+código que carrega: uma prata antiga carregada por código novo continua com a versão antiga (ou nula,
+se é anterior ao controle), e uma partição com duas versões é recusada. Depois de subir a versão, o
+histórico é reprocessado com `ofm silver` e `ofm load` por dia e um `ofm gold` no fim (item 2.3).
