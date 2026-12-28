@@ -1,13 +1,39 @@
 # Open Finance Monitor
 
-Pipeline que coleta todo dia o [diretório público de participantes](https://data.directory.openbankingbrasil.org.br/participants)
+Pipeline de dados que coleta todo dia o [diretório público de participantes](https://data.directory.openbankingbrasil.org.br/participants)
 do Open Finance Brasil, guarda o histórico, mede a qualidade dos cadastros e mostra o que mudou.
 
 > Projeto acadêmico independente, sem vínculo com a Associação Open Finance Brasil ou o Banco Central.
 
-![Painel com dados fictícios de demonstração](docs/dashboard.png)
+**O problema.** O diretório é um JSON aninhado de cerca de 4 MB que mostra só a situação de agora.
+Ele não diz quem entrou ou saiu, quem está numa versão antiga de uma API nem quais cadastros têm erro,
+e o passado não fica guardado em lugar nenhum.
 
-*Imagem com dados fictícios de demonstração.*
+**O que o projeto faz.** Uma coleta por dia vira uma partição imutável (bronze). Dali saem tabelas
+planas (prata), avaliadas por 19 regras de qualidade, carregadas no PostgreSQL e transformadas pelo dbt
+em indicadores (ouro). Um painel mostra tudo, e cada etapa registra o próprio resultado.
+
+![Painel com a coleta real de 28/12/2026: totais do ecossistema, marcas por API e a transição da v4 para a v5 em payments-pix](docs/dashboard.png)
+
+*Coleta real de 28/12/2026, aba "Adoção e versões". As tabelas com nomes de instituições ficaram fora
+da imagem, porque o projeto publica só números agregados ([LGPD.md](docs/LGPD.md)).*
+
+## O que os dados mostram
+
+Números preliminares, das coletas de 23/12 e 28/12/2026, com as regras na versão 2. Eles serão
+refeitos com 30 dias de coleta. Cada número sai de uma consulta em [analysis/](analysis/README.md).
+
+- **Tamanho.** 104 instituições, 205 marcas e 3.354 APIs ativas, em 57 famílias de API.
+- **Versões.** Em 55 das 57 famílias, todas as marcas usam a mesma versão principal. As exceções são as
+  duas famílias de pagamento (`payments-pix` e `payments-consents`), em transição da v4 para a v5: a
+  v5 já está em 114 das 115 marcas (99%).
+- **Qualidade.** Das 19 regras, só uma falha com os dados reais: 119 APIs (3,6%) com autocertificação
+  vencida, em 19 instituições. O defeito é concentrado: duas instituições somam dois terços dos casos.
+- **O que vem aí.** 143 das 171 marcas têm a certificação da API de consentimentos vencendo entre 09 e
+  20/01/2027. Se não forem renovadas, a taxa de certificações vencidas passa de 3,6% para cerca de 8%.
+- **Calibração.** Na primeira coleta, as regras apontaram 129 problemas. Seis eram regras erradas (um
+  registro estrangeiro tratado como CNPJ e servidores sem APIs cobrados por descoberta), e foram
+  corrigidas com um teste para cada caso real (regras INS-03 e SRV-03 no [DICIONARIO.md](docs/DICIONARIO.md)).
 
 ## Arquitetura
 
@@ -45,9 +71,9 @@ make run                  # coleta e processa os dados reais de hoje
 
 No Airflow, ative a DAG `open_finance_monitor` para coletar todo dia às 6h17.
 
-Para voltar a ter o make, rode winget install GnuWin32.Make. Depois reabra o terminal. O make up e o make run do README passam a funcionar como estão.
+No Windows sem WSL2, instale o Make com `winget install GnuWin32.Make` e reabra o terminal.
 
-O login é MINIO_ROOT_USER e MINIO_ROOT_PASSWORD, do seu .env.
+O login do MinIO é o `MINIO_ROOT_USER` e o `MINIO_ROOT_PASSWORD` do seu `.env`.
 
 Para ver o painel com histórico sem esperar vários dias, use `make demo` no lugar de `make run`.
 Os dados são fictícios. Antes de passar para os reais, rode `make reset`, que **apaga** o banco e o lake.
@@ -57,7 +83,8 @@ Os dados são fictícios. Antes de passar para os reais, rode `make reset`, que 
 No `.env`, defina `LAKE_URI=s3://seu-bucket`, `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID` e
 `AWS_SECRET_ACCESS_KEY`, e deixe `S3_ENDPOINT_URL=` presente e vazio. Sem essas variáveis, o Compose
 usa o MinIO local. O usuário IAM precisa só de `s3:ListBucket` e `s3:GetBucketLocation` no bucket e de
-`s3:GetObject` e `s3:PutObject` nos objetos. Para copiar o bronze já coletado, veja o diário do ESCOPO.
+`s3:GetObject` e `s3:PutObject` nos objetos. Para levar o bronze já coletado, copie a pasta `bronze/` do MinIO para o bucket sem
+sobrescrever o que já existe: o `ofm run` reconhece o dia e não coleta de novo.
 
 ### Coleta diária na nuvem (GitHub Actions)
 
@@ -89,7 +116,6 @@ exatamente esses.
 
 ## Documentação
 
-- [Escopo e próximas fases](docs/ESCOPO.md)
 - [Dicionário de dados e regras](docs/DICIONARIO.md)
 - [Decisões técnicas](docs/DECISOES.md)
 - [Dados pessoais e uso responsável](docs/LGPD.md)
