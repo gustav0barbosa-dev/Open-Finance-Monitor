@@ -93,6 +93,7 @@ exatamente esses.
 - [Dicionário de dados e regras](docs/DICIONARIO.md)
 - [Decisões técnicas](docs/DECISOES.md)
 - [Dados pessoais e uso responsável](docs/LGPD.md)
+- [Consultas de análise e resultados conferidos](analysis/README.md)
 - Linhagem do dbt: `make docs`
 
 ## Limitações
