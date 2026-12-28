@@ -41,10 +41,45 @@ aparecer um contato pessoal, a lei passa a valer, mesmo que o dado seja público
 2. Remover o campo antes da gravação e regravar as partições afetadas.
 3. Registrar o ocorrido em `DECISOES.md`.
 
+## Termos de uso da fonte (lidos em 28/12/2026)
+
+**Documento lido:** os "Termos e Condições de Uso" do Portal do Cidadão (`openfinancebrasil.org.br`),
+propostos pela Associação Open Finance no Brasil. Eles valem para o portal e para o portal dos
+desenvolvedores (cláusula 1.2). O site bloqueia acesso automático, então o texto foi copiado no
+navegador. A data de revisão, que fica no topo da página (cláusula 4.2), não veio na cópia: confira se
+ela mudou antes de cada publicação.
+
+**Até onde eles valem para este projeto.** O arquivo coletado vem de outro endereço, o Diretório de
+Participantes (`data.directory.openbankingbrasil.org.br/participants`). Esse endereço é um arquivo
+JSON público, servido com `Cache-control: public`, sem `robots.txt` e sem aviso de licença, e o site
+do Diretório exige login. Os termos do portal não citam o Diretório. O projeto os segue mesmo assim,
+porque são o que mais se aproxima de uma regra da Associação sobre o próprio conteúdo.
+
+**O que eles dizem e o que o projeto faz:**
+
+| Cláusula | O que diz | Como o projeto cumpre |
+|---|---|---|
+| 6.2.1 | Proíbe violar a lei, violar sigilo e privacidade de terceiros e causar prejuízo à Associação, ao Open Finance ou a terceiros | Só dados de pessoas jurídicas (conferência acima). Uma requisição por dia, cerca de 4 MB, sem chamar as APIs das instituições |
+| 7.1 | Textos, marcas, logomarcas e demais elementos do site pertencem à Associação | O repositório e o painel não usam marca nem logomarca do Open Finance. O nome aparece só para identificar a fonte |
+| 7.2.1 | Reproduzir conteúdo do site exige autorização por escrito, a não ser para uso exclusivamente pessoal | O arquivo original (bronze) e a prata ficam em bucket privado, para uso do projeto. O repositório não tem nenhum arquivo de dados (`git ls-files` sem `.json`, `.gz`, `.parquet` ou `.csv`) |
+| 5.1 e 5.2 | A Associação não garante que as informações estejam completas, precisas ou sempre disponíveis | Por isso o projeto mede a qualidade do cadastro e trata dia sem coleta como lacuna, não como saída |
+| | Não há cláusula sobre acesso automático, coleta periódica nem licença de dados | A coleta não fere nenhuma proibição escrita, mas também não tem autorização expressa |
+
+**Conclusão.** Coletar o arquivo uma vez por dia e guardar o histórico em local privado é compatível
+com os termos. Publicar números agregados, achados e o método também é, porque isso é análise feita
+sobre o conteúdo, e não reprodução dele. O que **não** se publica sem autorização por escrito da
+Associação (cláusula 7.2.1): o arquivo original, a prata, extrações de linhas do cadastro, a base
+histórica como conjunto de dados, e marcas ou logomarcas do Open Finance.
+
 ## Ao publicar resultados
 
-A nota de qualidade é um critério deste projeto, e não uma avaliação oficial. Em publicações
-abertas, prefira números agregados a um ranking com nomes. Antes de publicar dados reais, confira
-os termos de uso do portal do Open Finance Brasil.
+- Só números agregados e achados, sem ranking com nomes de instituições e sem extratos do cadastro.
+  Nomes de famílias de API (como `payments-pix`) são do padrão técnico público e podem aparecer.
+- A nota de qualidade é um critério deste projeto, e não uma avaliação oficial: diga isso sempre
+  que ela aparecer.
+- Cite a fonte (Diretório de Participantes do Open Finance Brasil) e a data da coleta.
+- Imagens do painel só com dados fictícios ou sem nomes de instituições (item 5.1).
+- Para publicar algo além disso, por exemplo a base histórica, peça autorização por escrito à
+  Associação Open Finance no Brasil.
 
 Este documento descreve práticas do projeto e não é um parecer jurídico.
