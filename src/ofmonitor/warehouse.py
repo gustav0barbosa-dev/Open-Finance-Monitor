@@ -59,6 +59,16 @@ def _copy(cur: psycopg.Cursor, schema: str, table: str, df: pd.DataFrame) -> Non
             copy.write_row(row)
 
 
+def _rules_version(rule_results: pd.DataFrame) -> str | None:
+    """Versão das regras da partição; None se a prata é anterior ao controle de versão."""
+    if "rules_version" not in rule_results:
+        return None
+    versions = set(rule_results["rules_version"].dropna())
+    if len(versions) > 1:
+        raise ValueError(f"partição com mais de uma versão das regras: {sorted(versions)}")
+    return versions.pop() if versions else None
+
+
 def load(lake: Lake, settings: Settings, day: date) -> dict:
     """Substitui a partição do dia. Rodar de novo produz o mesmo resultado."""
     init_db(settings)
@@ -94,5 +104,14 @@ def load(lake: Lake, settings: Settings, day: date) -> dict:
             df = read_parquet(lake, silver_key(table, day))
             _copy(cur, schema, table, df)
             rows += len(df)
-    log.info("carga concluída", extra={"snapshot_date": day, "rows_out": rows})
+            if table == "rule_results":
+                version = _rules_version(df)
+        # A versão vem da prata, não do código que carrega: assim o banco diz a verdade
+        cur.execute(
+            "UPDATE silver.snapshots SET rules_version = %s WHERE snapshot_date = %s",
+            [version, day],
+        )
+    log.info(
+        "carga concluída", extra={"snapshot_date": day, "rows_out": rows, "rules_version": version}
+    )
     return {"rows_in": rows, "rows_out": rows}

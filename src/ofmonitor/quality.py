@@ -16,6 +16,11 @@ from urllib.parse import urlsplit
 from .flatten import PRIMARY_KEY, parse_br_date
 
 ERROR, WARNING = "ERROR", "WARNING"
+# Versão das regras, gravada com cada partição da prata. Suba o número sempre que uma mudança
+# puder alterar o resultado de algum dia, e reprocesse o histórico com `ofm silver` e `ofm load`.
+#   1  regras originais (item 0.3)
+#   2  INS-03 só para país BR, SRV-03 só com APIs, Rejected fora de API-05 e API-07 (item 2.2)
+RULES_VERSION = "2"
 VERSION = re.compile(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?")
 URL_MAJOR = re.compile(r"/open-banking/[^/]+/v(\d+)(?:/|$)")
 MAX_CERTIFICATION_YEARS = 5

@@ -15,7 +15,7 @@ instituição pode ter várias marcas. **Família** é o tipo da API, como `acco
 
 | Tabela | Uma linha por | Colunas principais |
 |---|---|---|
-| `snapshots` | coleta | `collected_at`, `source` (`directory` ou `demo`), `sha256`, `organisations` |
+| `snapshots` | coleta | `collected_at`, `source` (`directory` ou `demo`), `sha256`, `organisations`, `rules_version` (versão das regras da prata carregada; desde o item 2.3, nula antes) |
 | `institutions` | instituição | `organisation_id`, `organisation_name`, `cnpj` (só letras e números), `status`, `size`, `country` (desde o item 2.2; nulo antes) |
 | `authorisation_servers` | marca | `authorisation_server_id`, `friendly_name`, `issuer`, `supports_dcr`, `api_resources` (quantas APIs publica; desde o item 2.2, nulo antes) |
 | `api_resources` | API publicada | `api_family_type`, `api_version`, `version_major`, `certification_status`, `certification_expiration_date` |
@@ -26,7 +26,7 @@ instituição pode ter várias marcas. **Família** é o tipo da API, como `acco
 | Tabela | Conteúdo |
 |---|---|
 | `rules` | Catálogo das regras |
-| `rule_results` | Avaliados e falhas por instituição, regra e dia |
+| `rule_results` | Avaliados e falhas por instituição, regra e dia, com a `rules_version` que os gerou (`RULES_VERSION` em `quality.py`) |
 | `issues` | Cada falha, com o valor encontrado |
 | `quarantine` | Registros retirados da base e o motivo |
 

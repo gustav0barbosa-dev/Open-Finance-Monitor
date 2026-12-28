@@ -7,6 +7,7 @@ import pytest
 
 from ofmonitor.cli import main
 from ofmonitor.demo import write_demo
+from ofmonitor.quality import RULES_VERSION
 
 pytestmark = pytest.mark.integration
 END = date(2026, 12, 20)
@@ -33,6 +34,9 @@ def test_full_pipeline(query, tmp_path):
     for path in files[:-1]:
         assert run_day(path, "--skip-gold") == 0
     assert run_day(files[-1]) == 0
+
+    # Item 2.3: todos os dias carregados com a mesma versão das regras
+    assert query("SELECT DISTINCT rules_version FROM silver.snapshots") == [(RULES_VERSION,)]
 
     changes = query("""SELECT snapshot_date, change_type, right(organisation_name, 2),
                               previous_versions, versions

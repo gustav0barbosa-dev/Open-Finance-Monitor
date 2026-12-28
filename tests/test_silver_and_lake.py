@@ -2,13 +2,16 @@ import json
 from datetime import date, timedelta
 
 import boto3
+import pandas as pd
 import pytest
 from moto import mock_aws
 
 from ofmonitor.demo import make_days
 from ofmonitor.ingest import ingest
 from ofmonitor.lake import S3Lake, read_parquet, silver_key
+from ofmonitor.quality import RULES_VERSION
 from ofmonitor.silver import VolumeError, build_silver
+from ofmonitor.warehouse import _rules_version
 
 END = date(2026, 12, 20)
 
@@ -30,6 +33,23 @@ def test_silver_is_typed_and_reproducible(lake, settings, tmp_path):
     assert isinstance(df["certification_expiration_date"].dropna().iloc[0], date)
     build_silver(lake, settings, day)
     assert lake.read(key) == first
+
+
+def test_silver_records_rules_version(lake, settings, tmp_path):
+    # Item 2.3: cada partição diz com qual versão das regras foi avaliada
+    day, payload = next(make_days(8, end=END))
+    save(lake, settings, tmp_path, day, payload)
+    build_silver(lake, settings, day)
+    results = read_parquet(lake, silver_key("rule_results", day))
+    assert set(results["rules_version"]) == {RULES_VERSION}
+    assert _rules_version(results) == RULES_VERSION
+
+
+def test_rules_version_of_old_or_mixed_partition():
+    # Prata anterior ao controle fica sem versão; versões misturadas não podem ser carregadas
+    assert _rules_version(pd.DataFrame({"rule_id": ["INS-01"]})) is None
+    with pytest.raises(ValueError, match="mais de uma versão"):
+        _rules_version(pd.DataFrame({"rules_version": ["1", "2"]}))
 
 
 def test_truncated_file_is_blocked_even_twice_in_a_row(lake, settings, tmp_path):
