@@ -59,7 +59,7 @@ porque são o que mais se aproxima de uma regra da Associação sobre o próprio
 
 | Cláusula | O que diz | Como o projeto cumpre |
 |---|---|---|
-| 6.2.1 | Proíbe violar a lei, violar sigilo e privacidade de terceiros e causar prejuízo à Associação, ao Open Finance ou a terceiros | Só dados de pessoas jurídicas (conferência acima). Uma requisição por dia, cerca de 4 MB, sem chamar as APIs das instituições |
+| 6.2.1 | Proíbe violar a lei, violar sigilo e privacidade de terceiros e causar prejuízo à Associação, ao Open Finance ou a terceiros | Só dados de pessoas jurídicas (conferência acima). Duas requisições por dia ao Diretório, cerca de 4 MB cada (uma por workflow de coleta). As APIs públicas das instituições são consultadas uma vez por dia, com um pedido por vez em cada servidor e pausa de 1 segundo. Os termos de uso de cada instituição não foram analisados |
 | 7.1 | Textos, marcas, logomarcas e demais elementos do site pertencem à Associação | O repositório e o painel não usam marca nem logomarca do Open Finance. O nome aparece só para identificar a fonte |
 | 7.2.1 | Reproduzir conteúdo do site exige autorização por escrito, a não ser para uso exclusivamente pessoal | O arquivo original (bronze) e a prata ficam em bucket privado, para uso do projeto. O repositório não tem nenhum arquivo de dados (`git ls-files` sem `.json`, `.gz`, `.parquet` ou `.csv`) |
 | 5.1 e 5.2 | A Associação não garante que as informações estejam completas, precisas ou sempre disponíveis | Por isso o projeto mede a qualidade do cadastro e trata dia sem coleta como lacuna, não como saída |
