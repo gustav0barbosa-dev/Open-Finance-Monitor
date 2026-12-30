@@ -96,6 +96,20 @@ seu computador. Configure uma vez no GitHub, em Settings:
    permissão mínima) e as **variables** `LAKE_BUCKET` (só o nome do bucket) e `AWS_REGION`.
 3. Em Actions > *Coleta diária* > *Run workflow*, faça um disparo de teste.
 
+### Coleta diária das APIs das instituições
+
+O workflow `.github/workflows/coleta_apis.yml` consulta todo dia, às 6h47 (Brasília), as APIs públicas de
+métricas, status, outages, produtos e canais. Usa o mesmo ambiente `coleta` e grava um arquivo por coleta em
+`bronze/apis/ingestion_date=AAAA-MM-DD/`. A execução fica vermelha quando menos de 30 instituições devolvem
+métricas; mesmo assim, a coleta é guardada.
+
+Para trazer as coletas para o computador (precisa da AWS CLI):
+
+```bash
+aws s3 sync s3://seu-bucket/bronze/apis coletas
+mkdir -p saida && find coletas -name '*.tar.gz' -exec tar -xzf {} -C saida \;
+```
+
 ### Etapas separadas
 
 ```bash

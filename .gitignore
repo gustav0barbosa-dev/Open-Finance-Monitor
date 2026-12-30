@@ -11,3 +11,6 @@ dbt/logs/
 logs/
 dbt/.user.yml
 ESCOPO.md
+
+# Módulo de observabilidade: dados brutos e achados com nome de instituição (docs/LGPD.md)
+scripts/

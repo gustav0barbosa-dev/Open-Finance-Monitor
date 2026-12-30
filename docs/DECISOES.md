@@ -72,3 +72,8 @@ processados, e sem registro não dá para saber se dois dias são comparáveis. 
 código que carrega: uma prata antiga carregada por código novo continua com a versão antiga (ou nula,
 se é anterior ao controle), e uma partição com duas versões é recusada. Depois de subir a versão, o
 histórico é reprocessado com `ofm silver` e `ofm load` por dia e um `ofm gold` no fim (item 2.3).
+
+**15. Coleta das APIs em workflow separado, com o resultado só no bucket.** O `coleta_apis.yml` não
+divide o job com o `ingest.yml`: uma falha nas APIs das instituições não pode impedir a coleta do
+Diretório. A resposta original vai compactada para `bronze/apis/` no bucket privado, porque artifacts e
+commits deste repositório são públicos. APIs que respondem 401 ou 403 não são repetidas nem contornadas.

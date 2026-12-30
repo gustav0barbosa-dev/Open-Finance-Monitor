@@ -1,0 +1,73 @@
+name: Coleta diária das APIs
+
+# Consulta as APIs públicas das instituições (métricas, status, outages e a primeira página de
+# produtos e canais) e guarda a resposta original no bucket S3 privado.
+# As métricas só ficam disponíveis por até 7 dias: um dia perdido pode ser recuperado na coleta
+# seguinte, mas uma semana parada não.
+#
+# O repositório é público. Não use artifact, cache ou commit para guardar a coleta, e não
+# imprima nomes de instituições no log (docs/LGPD.md).
+#
+# 09:47 UTC = 06:47 em Brasília. O GitHub pode atrasar algumas horas.
+on:
+  schedule:
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nunca duas coletas ao mesmo tempo: dobraria a carga sobre as APIs
+concurrency:
+  group: coleta-apis
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: coleta
+    env:
+      # Uma coleta completa tem cerca de 53 instituições com métricas (30/12/2026)
+      MINIMO_COM_METRICAS: "30"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+
+      - name: Consultar as APIs
+        run: python -m ofmonitor.cobertura_apis --dados-abertos --saida "$RUNNER_TEMP/saida"
+
+      - name: Compactar
+        run: |
+          cd "$RUNNER_TEMP/saida"
+          coleta=$(ls)
+          tar -czf "$RUNNER_TEMP/$coleta.tar.gz" "$coleta"
+          echo "COLETA=$coleta" >> "$GITHUB_ENV"
+
+      # O nome tem data e hora, então uma coleta nunca sobrescreve outra
+      - name: Guardar no bucket
+        env:
+          AWS_DEFAULT_REGION: us-east-2
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          aws s3 cp --only-show-errors "$RUNNER_TEMP/$COLETA.tar.gz" \
+            "s3://ofm-lake-monitor-finance-2/bronze/apis/ingestion_date=${COLETA%%T*}/$COLETA.tar.gz"
+
+      # Depois de guardar: uma coleta fraca ainda vale, mas a execução fica vermelha e avisa
+      - name: Conferir a cobertura
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, sys
+
+          resumo = pathlib.Path(os.environ["RUNNER_TEMP"], "saida", os.environ["COLETA"], "resumo.json")
+          admin = json.loads(resumo.read_text(encoding="utf-8"))["familias"].get("admin", {})
+          com_dados = admin.get("instituicoes_com_dados", 0)
+          print(f"Instituições com métricas: {com_dados}")
+          if com_dados < int(os.environ["MINIMO_COM_METRICAS"]):
+              sys.exit("::error::Cobertura abaixo do mínimo. Compare os resultados por URL com a coleta anterior.")
+          PY
